@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1066" width="1600" height="1066">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb4e8"/><stop offset="1" stop-color="#d9ecfb"/></linearGradient>
+<radialGradient id="g"><stop offset="0" stop-color="#fffbe8" stop-opacity=".9"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="1066" fill="url(#s)"/>
+<circle cx="1250" cy="240" r="260" fill="url(#g)"/><circle cx="1250" cy="240" r="56" fill="#fffbe8"/>
+<path d="M0,1066 L0,453 L320,469 L640,394 L960,443 L1280,308 L1600,307 L1600,1066 Z" fill="#8aa3c2"/>
+<path d="M0,1066 L0,495 L229,600 L457,544 L686,519 L914,579 L1143,550 L1600,516 L1600,1066 Z" fill="#5d7fa6"/>
+<path d="M0,1066 L0,741 L160,728 L320,664 L480,710 L640,704 L800,753 L960,732 L1120,670 L1280,767 L1440,647 L1600,689 L1600,1066 Z" fill="#3f6b4f"/>
+<path d="M0,1066 L0,841 L114,792 L229,819 L343,783 L457,833 L571,841 L686,826 L800,850 L914,805 L1029,836 L1143,828 L1257,826 L1371,816 L1486,847 L1600,856 L1600,1066 Z" fill="#2f5a3c"/>
+</svg>

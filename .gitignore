@@ -5,3 +5,4 @@ private/
 secrets.yaml
 *.secret.*
 node_modules/
+.claude/

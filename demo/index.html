@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallway Card demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+  hallway-card { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<!--
+  Runs Hallway Card outside Home Assistant against a pretend home (demo/mock-hass.js),
+  so you can try it and take screenshots. Serve the repo folder over HTTP and open
+  demo/index.html?page=room. Pages: room, house, lights, energy, security, music, packages.
+  Add &dark=1 for dark mode and &ss=1 to open the screensaver.
+-->
+<script type="module">
+import * as mdi from "https://cdn.jsdelivr.net/npm/@mdi/js@7.4.47/+esm";
+
+// Stand-in for HA's <ha-icon>: draws Material Design Icons by name.
+class DemoIcon extends HTMLElement {
+  static get observedAttributes() { return ["icon"]; }
+  set icon(v) { this.setAttribute("icon", v); }
+  get icon() { return this.getAttribute("icon"); }
+  attributeChangedCallback() { this.render(); }
+  connectedCallback() { this.render(); }
+  render() {
+    const name = (this.getAttribute("icon") || "").replace(/^mdi:/, "");
+    const key = "mdi" + name.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
+    const d = mdi[key] || "";
+    this.style.display = "inline-flex";
+    this.innerHTML = `<svg viewBox="0 0 24 24" style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);fill:currentColor"><path d="${d}"></path></svg>`;
+  }
+}
+customElements.define("ha-icon", DemoIcon);
+
+const { makeHass, DEMO_PHOTOS } = await import("./mock-hass.js");
+await import("../dist/hallway-card.js");
+
+const q = new URLSearchParams(location.search);
+const page = q.get("page") || "room";
+const dark = q.get("dark") === "1";
+
+const pages = [
+  { name: "Hallway", path: "/demo/room", icon: "mdi:door", climate: "climate.hallway" },
+  { name: "Kitchen", path: "/demo/kitchen", icon: "mdi:silverware-fork-knife", climate: "climate.kitchen" },
+  { name: "Bedroom", path: "/demo/bedroom", icon: "mdi:bed", climate: "climate.bedroom" },
+  { name: "Office", path: "/demo/office", icon: "mdi:desk", climate: "climate.office" },
+  { name: "Whole house", short: "House", path: "/demo/house", icon: "mdi:home-group", group: "house" },
+  { name: "Lights", path: "/demo/lights", icon: "mdi:lightbulb-group", group: "house" },
+  { name: "Energy", path: "/demo/energy", icon: "mdi:lightning-bolt", group: "house" },
+  { name: "Security", path: "/demo/security", icon: "mdi:shield-home", group: "house" },
+  { name: "Music", path: "/demo/music", icon: "mdi:music", group: "house" },
+  { name: "Parcels", short: "Shopping", path: "/demo/packages", icon: "mdi:package-variant", group: "status" },
+];
+const calendars = [{ entity: "calendar.family", name: "Family", color: "#34a853" }];
+const people = ["person.alex", "person.sam", "person.jamie", "person.riley"];
+const shared = {
+  type: "custom:hallway-card", width: 1365, height: 910, style: q.get("style") || "glass", dark_mode: dark ? "on" : "off",
+  nav: "rail", home_path: "/demo/room", pages, kiosk: false, swipe: false, air_quality: false,
+  weather: "weather.home", calendars, people,
+  screensaver: { after: 99999, photos: ["img/none.html"], weather: true, events: true },
+  timers: ["timer.kitchen_1"], announce: { speakers: [{ entity: "media_player.kitchen", name: "Kitchen" }] },
+  car: { name: "Car", prefix: "demo_car", model: "Model Y", units: "mi", battery: "sensor.demo_car_battery_level", range: "sensor.demo_car_battery_range", charging: "sensor.demo_car_charging", lock: "lock.demo_car_lock", inside: "sensor.demo_car_inside_temperature", outside: "sensor.demo_car_outside_temperature" },
+  energy: { electricity: "demo", gas: "demo", name: "Energy" },
+};
+const configs = {
+  room: { room: "hallway", clock_style: "minimal", weather_style: "summary", photo_tile: true,
+    temperature: { entity: "sensor.hallway_temperature", humidity: "sensor.hallway_humidity", climate: "climate.hallway", name: "Hallway" },
+    strip: [{ entity: "binary_sensor.front_door", name: "Front door" }, { entity: "lock.front_door", name: "Lock" }, { entity: "sensor.washer_status", name: "Washer" }, { entity: "light.porch", name: "Porch", light: true }] },
+  kitchen: { room: "kitchen", clock_style: "ring", calendar_in_clock: true, camera: "camera.garden", camera_name: "Garden",
+    temperature: { entity: "sensor.kitchen_temperature", humidity: "sensor.kitchen_humidity", climate: "climate.kitchen", name: "Kitchen" },
+    lights: [{ entity: "light.kitchen", name: "Ceiling" }, { entity: "light.worktop", name: "Worktop" }, { entity: "light.dining", name: "Dining" }],
+    strip: [{ entity: "sensor.washer_status", name: "Washer" }, { entity: "sensor.dishwasher_status", name: "Dishwasher" }, { entity: "binary_sensor.back_door", name: "Back door" }, { entity: "media_player.kitchen", name: "Speaker" }] },
+  house: { mode: "summary", title: "Whole house", weather_style: "summary", greet_clock: true, photo_tile: true, alarm: "alarm_control_panel.home",
+    rooms: ["living_room", "kitchen", "bedroom", "office", "hallway"].map((k) => ({ entity: `climate.${k}` })),
+    motion: [{ entity: "binary_sensor.garden_motion", name: "Garden" }, { entity: "binary_sensor.hall_motion", name: "Hall" }],
+    summary_lights: ["hallway", "living_room", "kitchen", "worktop", "office", "bedroom", "landing"].map((k) => ({ entity: `light.${k}` })).concat([{ entity: "light.driveway", name: "Driveway", outdoor: true }]),
+    appliances: [{ name: "Washer", state: "sensor.washer_machine_state", job: "sensor.washer_job_state", progress: "sensor.washer_progress", done: "sensor.washer_completion_time" }],
+    speakers: [{ entity: "media_player.living_room", name: "Living room" }, { entity: "media_player.kitchen", name: "Kitchen" }],
+    parcels: "todo.delivery_emails", outdoor: "sensor.outdoor_temperature", new_devices: false },
+  lights: { mode: "lights", title: "Lights", floors: [
+    { name: "Downstairs", columns: 2, lights: ["hallway", "living_room", "kitchen", "worktop", "dining", "office"].map((k) => `light.${k}`) },
+    { name: "Upstairs", lights: ["bedroom", "bedside", "landing"].map((k) => `light.${k}`) },
+    { name: "Outside", lights: ["porch", "driveway", "garden"].map((k) => `light.${k}`) }] },
+  energy: { mode: "energy", title: "Energy", outdoor: "sensor.outdoor_temperature", boost_temp: 21, boost_minutes: 60, activity: ["binary_sensor.living_room_window", "binary_sensor.front_door"],
+    rooms: [["living_room", "Downstairs"], ["kitchen", "Downstairs"], ["hallway", "Downstairs"], ["office", "Downstairs"], ["bedroom", "Upstairs"], ["kids_room", "Upstairs"]].map(([k, f]) => ({ entity: `climate.${k}`, floor: f })) },
+  security: { mode: "security", title: "Security", alarm: "alarm_control_panel.home",
+    cameras: [{ entity: "camera.front_door", name: "Front door", motion: "binary_sensor.front_door_motion" }, { entity: "camera.garden", name: "Garden", motion: "binary_sensor.garden_motion" }, { entity: "camera.driveway", name: "Driveway" }],
+    motion: [{ entity: "binary_sensor.front_door", name: "Front door" }], doorbell_events: [] },
+  music: { mode: "music", title: "Music", speakers_fit: true,
+    speakers: [["living_room", "Living room"], ["kitchen", "Kitchen"], ["bedroom", "Bedroom"], ["office", "Office"]].map(([k, n]) => ({ entity: `media_player.${k}`, name: n })) },
+  packages: { mode: "packages", title: "Parcels", source: "todo.delivery_emails", shopping: "todo.shopping_list" },
+};
+
+const pathFor = { room: "/demo/room", kitchen: "/demo/kitchen", house: "/demo/house", lights: "/demo/lights", energy: "/demo/energy", security: "/demo/security", music: "/demo/music", packages: "/demo/packages" };
+history.replaceState(null, "", pathFor[page] + location.search);   // so the rail highlights this page
+
+const extra = {}; if (q.get("cin") === "0") { extra.calendar_in_clock = false; } if (q.get("upn") === "1") { extra.upnext = true; } if (q.get("cs")) { extra.clock_style = q.get("cs"); }
+const el = document.createElement("hallway-card");
+el.setConfig(Object.assign({}, shared, configs[page] || configs.room, extra));
+el._pfList = DEMO_PHOTOS.slice(); el._pfAt = Date.now(); el._pfSrc = "img/none.html";
+el.hass = makeHass({ dark });
+document.body.appendChild(el);
+if (q.get("ss") === "1") { setTimeout(() => el._ssShow(), 1500); }
+window.demoCard = el;
+</script>
+</body>

@@ -8,8 +8,19 @@ It's designed to be read from across the room and used with one tap. It has big 
 weather, a calendar, the doorbell and cameras, a photo frame screensaver, and a "needs attention"
 summary of the whole house.
 
-> **Screenshots:** add your own to `docs/images/` and link them here. Real dashboards tend to show
-> family photos, names and calendars, so check every screenshot before you commit it.
+![Room page](docs/images/room.jpg)
+
+| | |
+|---|---|
+| ![Whole house](docs/images/house.jpg) **House** summary | ![Dark mode](docs/images/room-dark.jpg) **Room** in dark mode |
+| ![Kitchen](docs/images/kitchen.jpg) **Kitchen** with camera tile | ![Lights](docs/images/lights.jpg) **Lights** by floor |
+| ![Energy](docs/images/energy.jpg) **Energy** and heating | ![Security](docs/images/security.jpg) **Security** and cameras |
+| ![Music](docs/images/music.jpg) **Music** (Sonos) | ![Parcels](docs/images/parcels.jpg) **Shopping** and parcels |
+| ![Screensaver](docs/images/screensaver.jpg) **Photo screensaver** with weather and events | |
+
+<sub>All screenshots use made-up data from the [demo](demo/), which runs the card in a plain browser without Home Assistant:
+`python3 -m http.server` in the repo folder, then open `http://localhost:8000/demo/?page=house` (pages: `room`, `kitchen`, `house`,
+`lights`, `energy`, `security`, `music`, `packages`; add `&dark=1` for dark mode or `&ss=1` for the screensaver).</sub>
 
 ## What's in it
 
