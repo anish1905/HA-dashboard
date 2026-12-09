@@ -8,6 +8,19 @@ It's designed to be read from across the room and used with one tap. It has big 
 weather, a calendar, the doorbell and cameras, a photo frame screensaver, and a "needs attention"
 summary of the whole house.
 
+## Why I built this
+
+Our home had filled up with smart devices from different brands: lights, heating, speakers,
+cameras, a doorbell, an alarm, the car and the energy meter. Each one came with its own app, and
+none of them talked to each other. The first problem was getting them all onto one platform
+where they could work together and I could manage them easily. Home Assistant solved that.
+
+That created a second problem. Home Assistant is great for the person who sets it up, but my
+family didn't want menus, entity names or a dozen apps. They wanted to glance at a screen on the
+wall and see what's going on, then tap once to turn the lights off, check who's at the door, play
+music in the kitchen or see when a parcel is arriving. Hallway Card is that screen: a simple,
+friendly front end on top of the whole smart home that anyone in the house can use.
+
 ![Room page](docs/images/room.jpg)
 
 | | |
