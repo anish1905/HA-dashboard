@@ -1,4 +1,4 @@
-# Hallway Card
+# Home Assistant Family Dashboard
 
 A full-screen Home Assistant dashboard for wall tablets: iPads, Fire tablets, old phones or a TV.
 It's a single Lovelace card. Put one card on each panel view, pick a page type for each, and you
