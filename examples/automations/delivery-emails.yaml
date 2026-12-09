@@ -1,0 +1,74 @@
+# Parcels: logs delivery emails to a to-do list that the Parcels page (mode: packages) reads.
+#
+# Setup:
+#   1. Create a local to-do list called "Delivery emails" (Settings → Devices & services → Add → Local To-do).
+#   2. Add the IMAP integration for your mailbox. For Gmail, use an app password and a search such as
+#        X-GM-RAW "category:updates newer_than:14d (delivered OR dispatched OR shipped OR "out for delivery")"
+#      and turn on "Enable IMAP event" with the message text included.
+#   3. Paste both automations below, then set  entry_id  to your IMAP entry's ID (Settings → Devices & services →
+#      IMAP → ⋮ → the ID is in the address bar).
+#
+# The card needs the description in exactly this format: uid:, from:, date:, then a "---" line and the message text.
+
+- alias: "Packages: log delivery email"
+  triggers:
+    - trigger: event
+      event_type: imap_content
+      event_data:
+        entry_id: YOUR_IMAP_ENTRY_ID
+  actions:
+    - action: todo.add_item
+      target:
+        entity_id: todo.delivery_emails
+      data:
+        item: "{{ (trigger.event.data.subject or 'Delivery')[:250] }}"
+        description: >-
+          uid:{{ trigger.event.data.uid }}
+
+          from:{{ trigger.event.data.sender }}
+
+          date:{{ trigger.event.data.date }}
+
+          ---
+
+          {{ (trigger.event.data.text or '')
+             | regex_replace('<style[^>]*>[\s\S]*?</style>', ' ')
+             | regex_replace('<[^>]+>', ' ')
+             | regex_replace('https?://\S+', '')
+             | regex_replace('&nbsp;|&#160;', ' ')
+             | regex_replace('\s+', ' ')
+             | truncate(1500, true, '') }}
+  mode: queued
+  max: 20
+
+- alias: "Packages: tidy old delivery emails"
+  description: Removes delivery emails older than three weeks.
+  triggers:
+    - trigger: time
+      at: "03:15:00"
+  actions:
+    - action: todo.get_items
+      target:
+        entity_id: todo.delivery_emails
+      data:
+        status: [needs_action, completed]
+      response_variable: r
+    - variables:
+        old: >-
+          {% set ns = namespace(o=[]) %}
+          {% for i in r['todo.delivery_emails']['items'] %}
+            {% set m = (i.description or '') | regex_findall_index('date:([^\n]+)') if 'date:' in (i.description or '') else '' %}
+            {% set d = as_datetime(m) if m else none %}
+            {% if d and (now() - d).days > 21 %}{% set ns.o = ns.o + [i.uid] %}{% endif %}
+          {% endfor %}
+          {{ ns.o }}
+    - if:
+        - condition: template
+          value_template: "{{ old | count > 0 }}"
+      then:
+        - action: todo.remove_item
+          target:
+            entity_id: todo.delivery_emails
+          data:
+            item: "{{ old }}"
+  mode: single

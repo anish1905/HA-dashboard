@@ -1,0 +1,27 @@
+# Photo frame: saves a shared Google Photos album page so the screensaver and photo tile can read it.
+#
+# Setup:
+#   1. Add the Downloader integration (Settings → Devices & services → Add → Downloader)
+#      and set its download folder to /config/www
+#   2. In Google Photos, open the album → Share → "Create link" and copy the link.
+#   3. Paste this automation (Settings → Automations → Create → ⋮ → Edit in YAML) and put your link in `url`.
+#   4. Run it once, then set the card's  screensaver: { photos: [/local/photoframe/album.html] }
+#
+# Anyone with the album link can see the photos, so keep it out of anything you share.
+# The saved page is in /config/www, which HA serves to anyone who can reach your HA, even without logging in.
+
+alias: Photo frame album refresh
+description: Saves the shared Google Photos album page for Hallway Card's screensaver.
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: time
+    at: "04:00:00"
+actions:
+  - action: downloader.download_file
+    data:
+      url: https://photos.app.goo.gl/YOUR_ALBUM_LINK
+      subdir: photoframe
+      filename: album.html
+      overwrite: true
+mode: single

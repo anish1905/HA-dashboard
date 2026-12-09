@@ -1,0 +1,295 @@
+# Example tablet dashboard for Hallway Card.
+#
+# How to use it:
+#   1. Settings → Dashboards → Add dashboard → "New dashboard from scratch", with the URL "tablet".
+#   2. Open it, ⋮ → Edit dashboard → ⋮ → Raw configuration editor, and paste this file.
+#   3. Replace every entity ID with your own. Delete any section you don't have, since all of them are optional.
+#
+# The YAML anchors (&name / *name) share settings between cards, so you only have to edit them once.
+# The raw editor resolves them when you save.
+
+title: Tablet
+views:
+  # ── Room page: hallway ───────────────────────────────────────────────
+  - title: Hallway
+    path: home
+    icon: mdi:door
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        room: hallway
+        width: 1365            # match your tablet's aspect ratio (this suits an 11" iPad)
+        height: 910
+        style: glass
+        clock_style: minimal
+        dark_mode: auto
+        nav: rail
+        home_path: /tablet/home
+        pages: &pages
+          - { name: Hallway, path: /tablet/home, icon: "mdi:door", climate: climate.hallway }
+          - { name: Kitchen, path: /tablet/kitchen, icon: "mdi:silverware-fork-knife", climate: climate.kitchen }
+          - { name: Bedroom, path: /tablet/bedroom, icon: "mdi:bed", climate: climate.bedroom }
+          - { name: Whole house, short: House, path: /tablet/house, icon: "mdi:home-group", group: house }
+          - { name: Lights, path: /tablet/lights, icon: "mdi:lightbulb-group", group: house }
+          - { name: Energy, path: /tablet/energy, icon: "mdi:lightning-bolt", group: house }
+          - { name: Security, path: /tablet/security, icon: "mdi:shield-home", group: house }
+          - { name: Music, path: /tablet/music, icon: "mdi:music", group: house }
+          - { name: Parcels, short: Shopping, path: /tablet/packages, icon: "mdi:package-variant", group: status }
+        weather: &weather weather.home
+        weather_style: summary
+        calendars: &calendars
+          - { entity: calendar.family, name: Family }
+          - { entity: calendar.work, name: Work }
+          - { entity: calendar.bins, name: Bins }
+        calendar_days: 7
+        calendar_in_clock: true
+        upnext: true
+        people: &people [person.alex, person.sam]
+        temperature: { entity: sensor.hallway_temperature, humidity: sensor.hallway_humidity, climate: climate.hallway, name: Hallway }
+        camera: camera.front_door
+        camera_name: Front door
+        strip:
+          - { entity: binary_sensor.front_door, name: Front door }
+          - { entity: lock.front_door, name: Lock }
+          - { entity: light.porch, name: Porch, light: true }
+        photo_tile: true
+        screensaver: &screensaver
+          after: 180
+          photos: [/local/photoframe/album.html]   # see examples/automations/photo-album.yaml
+          interval: 15
+          weather: true
+          events: true
+          wake_entity: binary_sensor.tablet_camera_motion   # optional: motion from the tablet's camera
+        doorbell: &doorbell
+          trigger: binary_sensor.front_door_ding
+          camera: camera.front_door
+          name: Front door
+          speaker: media_player.hallway
+          actions:
+            - { name: Porch light, entity: light.porch, icon: "mdi:outdoor-lamp" }
+        event_alerts: &event_alerts
+          maps_key_entity: input_text.google_maps_api_key   # optional: a helper holding your key
+          calendars:
+            - { entity: calendar.family }
+            - { entity: calendar.bins, all_day: "20:00", days_before: 1, title: Put the bins out, travel: false }
+        timers: &timers [timer.kitchen_1, timer.kitchen_2]
+        announce: &announce
+          speakers:
+            - { entity: media_player.kitchen, name: Kitchen }
+            - { entity: media_player.living_room, name: Living room }
+
+  # ── Room page: kitchen ───────────────────────────────────────────────
+  - title: Kitchen
+    path: kitchen
+    icon: mdi:silverware-fork-knife
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        room: kitchen
+        width: 1365
+        height: 910
+        style: glass
+        clock_style: minimal
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        weather: *weather
+        calendars: *calendars
+        people: *people
+        temperature: { entity: sensor.kitchen_temperature, climate: climate.kitchen, name: Kitchen }
+        lights:
+          - { entity: light.kitchen, name: Ceiling }
+          - { entity: light.worktop, name: Worktop }
+        strip:
+          - { entity: sensor.washer_status, name: Washer }
+          - { entity: sensor.dishwasher_status, name: Dishwasher }
+        screensaver: *screensaver
+        doorbell: *doorbell
+        timers: *timers
+        announce: *announce
+
+  # ── Room page: bedroom ───────────────────────────────────────────────
+  - title: Bedroom
+    path: bedroom
+    icon: mdi:bed
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        room: bedroom
+        width: 1365
+        height: 910
+        style: glass
+        clock_style: minimal
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        weather: *weather
+        calendars: *calendars
+        temperature: { entity: sensor.bedroom_temperature, climate: climate.bedroom, name: Bedroom }
+        room_temps:
+          - { entity: sensor.kids_room_temperature, climate: climate.kids_room, name: Kids' room }
+        lights: [light.bedroom, light.bedside]
+        screensaver: *screensaver
+        doorbell: *doorbell
+
+  # ── Whole house ──────────────────────────────────────────────────────
+  - title: Whole house
+    path: house
+    icon: mdi:home-group
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        mode: summary
+        width: 1365
+        height: 910
+        style: glass
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        weather: *weather
+        weather_style: summary
+        calendars: *calendars
+        people: *people
+        greet_clock: true
+        photo_tile: true
+        alarm: alarm_control_panel.home
+        rooms:
+          - { entity: climate.living_room, name: Living room }
+          - { entity: climate.kitchen, name: Kitchen }
+          - { entity: climate.bedroom, name: Bedroom }
+        motion:
+          - { entity: binary_sensor.hall_motion, name: Hall }
+        summary_lights:
+          - { entity: light.living_room, name: Living room }
+          - { entity: light.kitchen, name: Kitchen }
+          - { entity: light.driveway, name: Driveway, outdoor: true }
+        appliances:
+          - { name: Washer, state: sensor.washer_machine_state, job: sensor.washer_job_state, progress: sensor.washer_progress, done: sensor.washer_completion_time }
+        speakers:
+          - { entity: media_player.kitchen, name: Kitchen }
+        parcels: todo.delivery_emails
+        outdoor: sensor.outdoor_temperature
+        screensaver: *screensaver
+        doorbell: *doorbell
+        event_alerts: *event_alerts
+        timers: *timers
+        announce: *announce
+
+  # ── Lights ───────────────────────────────────────────────────────────
+  - title: Lights
+    path: lights
+    icon: mdi:lightbulb-group
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        mode: lights
+        width: 1365
+        height: 910
+        style: glass
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        floors:
+          - name: Downstairs
+            columns: 2
+            lights: [light.living_room, light.kitchen, light.worktop, light.hallway]
+          - name: Upstairs
+            lights: [light.bedroom, light.bedside, light.landing]
+          - name: Outside
+            lights: [light.porch, light.driveway]
+        screensaver: *screensaver
+        doorbell: *doorbell
+
+  # ── Energy (Octopus Energy) ──────────────────────────────────────────
+  - title: Energy
+    path: energy
+    icon: mdi:lightning-bolt
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        mode: energy
+        width: 1365
+        height: 910
+        style: glass
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        energy:
+          # From your Octopus Energy entity IDs, e.g. sensor.octopus_energy_electricity_<THIS PART>_current_rate
+          electricity: "<mpan>_<serial>"
+          gas: "<mprn>_<serial>"
+        rooms:
+          - { entity: climate.living_room, name: Living room, floor: Downstairs }
+          - { entity: climate.kitchen, name: Kitchen, floor: Downstairs }
+          - { entity: climate.bedroom, name: Bedroom, floor: Upstairs }
+        boost_temp: 21
+        boost_minutes: 60
+        activity_only: heating
+        outdoor: sensor.outdoor_temperature
+        screensaver: *screensaver
+        doorbell: *doorbell
+
+  # ── Security ─────────────────────────────────────────────────────────
+  - title: Security
+    path: security
+    icon: mdi:shield-home
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        mode: security
+        width: 1365
+        height: 910
+        style: glass
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        alarm: alarm_control_panel.home
+        cameras:
+          - { entity: camera.front_door, name: Front door, motion: binary_sensor.front_door_motion }
+          - { entity: camera.garden, name: Garden, motion: binary_sensor.garden_motion }
+        doorbell_events: [event.front_door_ding]
+        screensaver: *screensaver
+        doorbell: *doorbell
+
+  # ── Music (Sonos + Music Assistant) ──────────────────────────────────
+  - title: Music
+    path: music
+    icon: mdi:music
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        mode: music
+        width: 1365
+        height: 910
+        style: glass
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        no_default: true
+        speakers_fit: true
+        speakers:
+          - { entity: media_player.living_room, name: Living room }
+          - { entity: media_player.kitchen, name: Kitchen }
+          - { entity: media_player.bedroom, name: Bedroom }
+        screensaver: *screensaver
+        doorbell: *doorbell
+
+  # ── Parcels & shopping ───────────────────────────────────────────────
+  - title: Parcels
+    path: packages
+    icon: mdi:package-variant
+    type: panel
+    cards:
+      - type: custom:hallway-card
+        mode: packages
+        title: Shopping
+        width: 1365
+        height: 910
+        style: glass
+        nav: rail
+        home_path: /tablet/home
+        pages: *pages
+        source: todo.delivery_emails     # see examples/automations/delivery-emails.yaml
+        shopping: todo.shopping_list
+        screensaver: *screensaver
+        doorbell: *doorbell

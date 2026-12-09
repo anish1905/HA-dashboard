@@ -1,0 +1,7 @@
+# Keep personal dashboards, secrets and scratch files out of the repo
+.DS_Store
+*.local.*
+private/
+secrets.yaml
+*.secret.*
+node_modules/

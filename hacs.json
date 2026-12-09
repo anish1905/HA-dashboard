@@ -1,0 +1,6 @@
+{
+  "name": "Hallway Card",
+  "filename": "hallway-card.js",
+  "render_readme": true,
+  "homeassistant": "2024.12.0"
+}
